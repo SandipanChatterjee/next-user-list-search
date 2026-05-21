@@ -1,5 +1,5 @@
-import DashboardLayout from "./dashboard/layout";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <DashboardLayout>{<div></div>}</DashboardLayout>;
+  redirect("/dashboard/users");
 }
