@@ -1,14 +1,18 @@
+import UserDetailClient from "../_components/UserDetailClient";
+
+type UserParam = {
+  id: number;
+};
+
 export async function generateStaticParams() {
   const response = await fetch("https://jsonplaceholder.typicode.com/users", {
     cache: "force-cache",
   });
-  const users = await response.json();
+  const users: UserParam[] = await response.json();
   //   console.log("Fetched users for static params:", users);
-  return users.map((users: any) => {
-    return {
-      id: users.id.toString(),
-    };
-  });
+  return users.map((user) => ({
+    id: user.id.toString(),
+  }));
 }
 
 export default async function UserPage({
@@ -25,9 +29,12 @@ export default async function UserPage({
   //   console.log("Fetched user:", user);
 
   return (
-    <div>
-      <h1>{user.name}</h1>
-      <p>{user.email}</p>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold">{user.name}</h1>
+        <p className="text-slate-600">{user.email}</p>
+      </div>
+      <UserDetailClient id={id} name={user.name} email={user.email} />
     </div>
   );
 }

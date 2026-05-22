@@ -1,63 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useReducer } from "react";
+import { useEffect, type ChangeEvent } from "react";
+import { useUserStore, type User } from "../store";
 
-const initialState = {
-  users: [],
-  filteredUsers: [],
-};
-
-const reducer = (state: any, action: any) => {
-  switch (action.type) {
-    case "INITIALIZE_USERS":
-      return {
-        ...state,
-        users: [...action.payload],
-      };
-    case "FILTER_USERS":
-      return {
-        ...state,
-        filteredUsers: state.users.filter((user: any) =>
-          user.name.toLowerCase().includes(action.payload.toLowerCase()),
-        ),
-      };
-    default:
-      return state;
-  }
-};
-
-const UserSearch = ({ users }: { users: any[] }) => {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const onChangeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    dispatch({
-      type: "FILTER_USERS",
-      payload: e.target.value,
-    });
-  };
+const UserSearch = ({ users }: { users: User[] }) => {
+  const filteredUsers = useUserStore((state) => state.filteredUsers);
+  const searchQuery = useUserStore((state) => state.searchQuery);
+  const setSearchQuery = useUserStore((state) => state.setSearchQuery);
+  const setUsers = useUserStore((state) => state.setUsers);
 
   useEffect(() => {
-    dispatch({
-      type: "INITIALIZE_USERS",
-      payload: users,
-    });
-  }, [users]);
+    setUsers(users);
+  }, [users, setUsers]);
 
-  console.log("State#", state);
+  const onChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
 
-  const finalListOfUsers =
-    state.filteredUsers.length > 0 ? state.filteredUsers : state.users;
+  const finalListOfUsers = searchQuery ? filteredUsers : users;
 
   return (
     <div className="space-y-4">
       <input
         type="search"
+        value={searchQuery}
         onChange={onChangeHandler}
         placeholder="Search for users"
         className="w-full border px-3 py-2"
       />
       <div className="space-y-3">
-        {finalListOfUsers?.map((user: any) => (
+        {finalListOfUsers?.map((user) => (
           <article key={user.id} className="rounded-md border p-4">
             <Link href={`/dashboard/users/${user.id}`}>{user.name}</Link>
           </article>

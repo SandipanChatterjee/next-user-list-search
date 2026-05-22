@@ -1,4 +1,3 @@
-import Link from "next/link";
 import UserSearch from "./_components/UserSearch";
 
 export default async function UsersPage() {
